@@ -1,32 +1,31 @@
-<!-- mensagens.html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Mural</title>
+    <title th:text="#{app.title}">Mural</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:insert="~{cabecalho :: siteHeader}"></div>
-<h1>Mensagens</h1>
+<h1 th:text="#{mensagens.titulo}">Mensagens</h1>
 <ul>
-    <li><a th:href="@{/}">Home</a></li>
-    <li><a th:href="@{/postar}">Postar uma nova mensagem</a></li>
-    <li><a th:href="@{/mensagens}">Atualizar página</a></li>
+    <li><a th:href="@{/}" th:text="#{app.home}">Home</a></li>
+    <li><a th:href="@{/postar}" th:text="#{index.postar}">Postar uma nova mensagem</a></li>
+    <li><a th:href="@{/mensagens}" th:text="#{mensagens.atualizar}">Atualizar página</a></li>
 </ul>
 <br>
 <div th:if="${success}" th:text="${success}" class="success-message"></div>
 <div th:if="${#lists.isEmpty(messages)}">
-    <p>Sem mensagens.</p>
+    <p th:text="#{mensagens.sem-mensagens}">Sem mensagens.</p>
 </div>
 <div th:unless="${#lists.isEmpty(messages)}">
-    <h4 th:text="${'Número de mensagens: ' + messages.size()}"></h4>
+    <h4 th:text="|#{mensagens.quantidade} ${messages.size()}|"></h4>
     <div th:each="msg : ${messages}">
         <div>
-            <strong>De:</strong> <span th:text="${msg.from()}"></span>
+            <strong th:text="#{mensagens.de}">De:</strong> <span th:text="${msg.from()}"></span>
             &nbsp;
-            <strong>Para:</strong> <span th:text="${msg.to()}"></span>
-            (em <span th:text="${msg.timestamp()}"></span>)
+            <strong th:text="#{mensagens.para}">Para:</strong> <span th:text="${msg.to()}"></span>
+            (<span th:text="#{mensagens.em}">em</span> <span th:text="${msg.timestamp()}"></span>)
         </div>
         <div th:text="${msg.message()}"></div>
     </div>

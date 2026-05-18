@@ -7,6 +7,8 @@ import com.github.leo_morikio.springmural2026.Repositories.MessageRepository;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -21,9 +23,11 @@ public class PostarController {
     private static final Logger logger = LoggerFactory.getLogger(PostarController.class);
 
     private final MessageRepository messageRepository;
+    private final MessageSource messageSource;
 
-    public PostarController(MessageRepository messageRepository) {
+    public PostarController(MessageRepository messageRepository, MessageSource messageSource) {
         this.messageRepository = messageRepository;
+        this.messageSource = messageSource;
     }
 
     @GetMapping("/postar")
@@ -40,28 +44,25 @@ public class PostarController {
             RedirectAttributes redirectAttributes) {
         logger.info("Post /postar - {}", sendMessageForm);
 
-        // validação via código
         if (!sendMessageForm.getFrom().trim().equals("") &&
                 sendMessageForm.getFrom().equals(sendMessageForm.getTo())) {
             logger.info("From and to equals");
-            bindingResult.reject("FromAndToSame", "From and to are the same");
+            var msg = messageSource.getMessage("postar.erro.from-to-iguais", null, LocaleContextHolder.getLocale());
+            bindingResult.reject("FromAndToSame", msg);
         }
 
-        // se houver erros, volta ao form
         if (bindingResult.hasErrors()) {
             return "postar";
         }
 
-        // c.c., salva a mensagens e redireciona
         var message = new Message();
         message.setFrom(sendMessageForm.getFrom());
         message.setTo(sendMessageForm.getTo());
         message.setMessage(sendMessageForm.getMessage());
         messageRepository.save(message);
 
-        // envio de attr no caso de redirects
-        redirectAttributes.addFlashAttribute("success", "Mensagem enviada com sucesso");
+        var successMsg = messageSource.getMessage("postar.sucesso", null, LocaleContextHolder.getLocale());
+        redirectAttributes.addFlashAttribute("success", successMsg);
         return "redirect:/mensagens";
     }
-
 }
